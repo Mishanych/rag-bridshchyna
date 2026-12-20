@@ -1,4 +1,4 @@
-from src.chunking import clean_page, chunk_text
+from src.chunking import clean_page, chunk_text, chunk_spans, page_for_offset
 import pytest
 
 def test_page_number_extracted():
@@ -46,3 +46,21 @@ def test_no_text_lost():
 def test_overlap_not_smaller_than_size_raises():
     with pytest.raises(ValueError):
         chunk_text("abc", 10, 10)
+
+def test_chunk_spans_positions():
+    assert chunk_spans("abcdefghij", 4, 1) == [(0, "abcd"), (3, "defg"), (6, "ghij")]
+
+def test_chunk_spans_offsets_match_text():
+    text = "abcdefghij" * 50
+    for start, chunk in chunk_spans(text, 100, 20):
+        assert text[start:start + len(chunk)] == chunk
+
+def test_page_for_offset():
+    starts = [(0, 1), (15, 2), (27, 3)]
+    assert page_for_offset(starts, 0) == 1
+    assert page_for_offset(starts, 14) == 1
+    assert page_for_offset(starts, 15) == 2
+    assert page_for_offset(starts, 500) == 3
+
+def test_page_for_offset_empty():
+    assert page_for_offset([], 10) is None

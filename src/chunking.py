@@ -37,19 +37,38 @@ def clean_page(raw: str) -> tuple[int | None, str]:
     return printed_page, text
 
 def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200) -> list[str]:
+    return [chunk for _, chunk in chunk_spans(text, chunk_size, overlap)]
+
+def chunk_spans(text, chunk_size=1000, overlap=200) -> list[tuple[int, str]]:
     if chunk_size <= 0:
         raise ValueError("chunk_size must be positive")
     if overlap < 0 or overlap >= chunk_size:
         raise ValueError("overlap must be in [0, chunk_size)")
 
     step = chunk_size - overlap
-    chunks = []
+    spans = []
 
     for start in range(0, len(text), step):
         chunk = text[start:start + chunk_size]
-        chunks.append(chunk)
+        spans.append((start, chunk))
 
         if start + chunk_size >= len(text):
             break
 
-    return chunks
+    return spans
+
+def page_for_offset(page_starts, offset) -> int | None:
+    """Return the printed page containing `offset`.
+        `page_starts` must be sorted by offset (as produced by build_corpus).
+    """
+    if page_starts is None:
+        return None
+
+    result = None
+    for start, page in page_starts:
+        if start <= offset:
+            result = page
+        else:
+            break
+
+    return result
