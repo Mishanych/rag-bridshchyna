@@ -20,14 +20,20 @@ with psycopg.connect(db_url) as conn:
         print(rows)
 
 with pypdf.PdfReader(file_path) as reader:
-    page = reader.pages[39]
+    page = reader.pages[65]
     result_text = page.extract_text()
     print(result_text[:300])
 
-with genai.Client(api_key=api_key) as client:
-    result = client.models.embed_content(
-        model='gemini-embedding-001',
-        contents=['hello'],
-        config=types.EmbedContentConfig(output_dimensionality=768),
-    )
-    print(len(result.embeddings[0].values))
+    with genai.Client(api_key=api_key) as client:
+        result = client.models.embed_content(
+            model='gemini-embedding-001',
+            contents=['hello'],
+            config=types.EmbedContentConfig(output_dimensionality=768),
+        )
+        print(len(result.embeddings[0].values))
+
+        result = client.models.count_tokens(
+            model="gemini-3.5-flash-lite",
+            contents=result_text[:1000],
+        )
+        print(result.total_tokens)
