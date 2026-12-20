@@ -35,3 +35,21 @@ def clean_page(raw: str) -> tuple[int | None, str]:
     text = re.sub(r"\s+", " ", text).strip()
 
     return printed_page, text
+
+def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 200) -> list[str]:
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive")
+    if overlap < 0 or overlap >= chunk_size:
+        raise ValueError("overlap must be in [0, chunk_size)")
+
+    step = chunk_size - overlap
+    chunks = []
+
+    for start in range(0, len(text), step):
+        chunk = text[start:start + chunk_size]
+        chunks.append(chunk)
+
+        if start + chunk_size >= len(text):
+            break
+
+    return chunks
